@@ -31,23 +31,22 @@ class AliDns:
 
     @staticmethod
     def getDomain(domain):
-        domain_parts = domain.split('.')
+        dirpath = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+        domainfile = dirpath + "/domain.ini"
+        suffixes = []
+        with open(domainfile) as f:
+            for line in f:
+                val = line.strip()
+                suffixes.append(val)
 
+        parts = domain.split('.')
+        for i in range(1, len(parts)):
+            suffix = '.'.join(parts[i:])
+            if suffix in suffixes:
+                subdomain = '.'.join(parts[:i-1]) if i > 0 else ''
+                root_domain = '.'.join(parts[i-1:]) if i > 0 else suffix
+                return (subdomain, root_domain)
 
-        if len(domain_parts) > 2:
-            dirpath = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-            domainfile = dirpath + "/domain.ini"
-            domainarr = []
-            with open(domainfile) as f:
-                for line in f:
-                    val = line.strip()
-                    domainarr.append(val)
-
-            #rootdomain = '.'.join(domain_parts[-(2 if domain_parts[-1] in {"co.jp", "com.tw", "net", "com", "com.cn", "org", "cn", "gov", "net.cn", "io", "top", "me", "int", "edu", "link"} else 3):])
-            rootdomain = '.'.join(domain_parts[-(2 if domain_parts[-1] in
-                                                 domainarr else 3):])
-            selfdomain = domain.split(rootdomain)[0]
-            return (selfdomain[0:len(selfdomain)-1], rootdomain)
         return ("", domain)
 
     @staticmethod

@@ -27,20 +27,23 @@ class HwyDns:
 
     @staticmethod
     def getDomain(domain):
-        domain_parts = domain.split('.')
+        dirpath = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+        domainfile = dirpath + "/domain.ini"
+        suffixes = []
+        with open(domainfile) as f:
+            for line in f:
+                val = line.strip()
+                suffixes.append(val)
 
-        if len(domain_parts) > 2:
-            dirpath = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-            domainfile = dirpath + '/domain.ini'
-            domainarr = []
-            with open(domainfile) as f:
-                for line in f:
-                    val = line.strip()
-                    domainarr.append(val)
+        parts = domain.split('.')
+        for i in range(1, len(parts)):
+            suffix = '.'.join(parts[i:])
+            if suffix in suffixes:
+                subdomain = '.'.join(parts[:i-1]) if i > 0 else ''
+                root_domain = '.'.join(parts[i-1:]) if i > 0 else suffix
+                return (subdomain, root_domain)
 
-            index = -3 if '.'.join(domain_parts[-2:]).lower() in domainarr else -2
-            return ('.'.join(domain_parts[:index]), '.'.join(domain_parts[index:]))
-        return ('', domain)
+        return ("", domain)
 
     # @example hwydns.add_domain_record("example.com", "_acme-challenge", "123456", "TXT")
     def add_domain_record(self, domain, rr, value, _type = 'TXT'):
